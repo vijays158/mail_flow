@@ -1,0 +1,36 @@
+// Central place for reading environment variables.
+// Every other file imports `env` from here instead of touching process.env directly,
+// so missing or invalid configuration fails fast at startup with a clear message.
+import dotenv from 'dotenv';
+
+dotenv.config({ quiet: true });
+
+const NODE_ENV = process.env.NODE_ENV || 'development';
+
+// Variables the server cannot run without (tests supply their own values).
+const REQUIRED = ['MONGODB_URI', 'JWT_SECRET'];
+
+if (NODE_ENV !== 'test') {
+  const missing = REQUIRED.filter((key) => !process.env[key]);
+  if (missing.length > 0) {
+    throw new Error(
+      `Missing required environment variables: ${missing.join(', ')}. ` +
+        'Copy backend/.env.example to backend/.env and fill them in.'
+    );
+  }
+}
+
+export const env = Object.freeze({
+  NODE_ENV,
+  isProduction: NODE_ENV === 'production',
+  isTest: NODE_ENV === 'test',
+  PORT: Number(process.env.PORT) || 5000,
+  MONGODB_URI: process.env.MONGODB_URI,
+  JWT_SECRET: process.env.JWT_SECRET,
+  JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || '7d',
+  // Comma-separated list of frontend origins allowed to call the API with cookies.
+  CLIENT_URLS: (process.env.CLIENT_URL || 'http://localhost:5173')
+    .split(',')
+    .map((url) => url.trim())
+    .filter(Boolean),
+});

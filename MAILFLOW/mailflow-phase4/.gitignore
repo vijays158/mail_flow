@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Environment files (never commit secrets). The .env.example files ARE committed.
+.env
+.env.*
+!.env.example
+
+# Build output
+dist/
+coverage/
+
+# Logs and OS / editor files
+*.log
+npm-debug.log*
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/

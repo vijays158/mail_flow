@@ -1,0 +1,43 @@
+import { Routes, Route } from 'react-router-dom';
+import PublicLayout from './layouts/PublicLayout';
+import AuthLayout from './layouts/AuthLayout';
+import DashboardLayout from './layouts/DashboardLayout';
+import ProtectedRoute from './components/ProtectedRoute';
+import GuestRoute from './components/GuestRoute';
+import LandingPage from './pages/LandingPage';
+import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
+import DashboardPage from './pages/DashboardPage';
+import SystemStatusPage from './pages/SystemStatusPage';
+import NotFoundPage from './pages/NotFoundPage';
+
+// Route map:
+//   /            landing page (public)
+//   /login       \  only for guests; logged-in users are redirected to /app
+//   /register    /
+//   /app/*       protected dashboard area with the sidebar layout
+//   /status      API + database health check
+export default function App() {
+  return (
+    <Routes>
+      <Route element={<PublicLayout />}>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/status" element={<SystemStatusPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+
+      <Route element={<GuestRoute />}>
+        <Route element={<AuthLayout />}>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+        </Route>
+      </Route>
+
+      <Route path="/app" element={<ProtectedRoute />}>
+        <Route element={<DashboardLayout />}>
+          <Route index element={<DashboardPage />} />
+        </Route>
+      </Route>
+    </Routes>
+  );
+}
